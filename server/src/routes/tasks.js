@@ -100,4 +100,46 @@ router.get('/:id', (req, res) => {
   return res.json({ task: serializeTask(task) });
 });
 
+router.put('/:id', (req, res) => {
+  const id = parseId(req.params.id);
+  if (!id) {
+    return res.status(404).json({ message: 'Tarea no encontrada' });
+  }
+
+  const existing = db
+    .prepare('SELECT * FROM tasks WHERE id = ? AND user_id = ?')
+    .get(id, req.user.id);
+
+  if (!existing) {
+    return res.status(404).json({ message: 'Tarea no encontrada' });
+  }
+
+  const { data, errors } = validateTaskInput(req.body || {}, { partial: true });
+  if (errors.length) {
+    return res.status(400).json({ message: errors[0], errors });
+  }
+
+  if (Object.keys(data).length === 0) {
+    return res.status(400).json({ message: 'No hay campos para actualizar' });
+  }
+
+  const next = {
+    title: data.title !== undefined ? data.title : existing.title,
+    description: data.description !== undefined ? data.description : existing.description,
+    status: data.status !== undefined ? data.status : existing.status,
+  };
+
+  db.prepare('UPDATE tasks SET title = ?, description = ?, status = ? WHERE id = ? AND user_id = ?').run(
+    next.title,
+    next.description,
+    next.status,
+    id,
+    req.user.id
+  );
+
+  const task = db.prepare('SELECT * FROM tasks WHERE id = ?').get(id);
+
+  return res.json({ task: serializeTask(task) });
+});
+
 module.exports = router;
