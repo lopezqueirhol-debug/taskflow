@@ -9,6 +9,8 @@ if (!process.env.JWT_SECRET) {
 }
 
 const authRoutes = require('./routes/auth');
+const tasksRoutes = require('./routes/tasks');
+const requireAuth = require('./middleware/requireAuth');
 
 const app = express();
 
@@ -23,6 +25,7 @@ app.use(cookieParser());
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 app.use('/api/auth', authRoutes);
+app.use('/api/tasks', requireAuth, tasksRoutes);
 
 app.use((req, res) => res.status(404).json({ message: 'Not found' }));
 
