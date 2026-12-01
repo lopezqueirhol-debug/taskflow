@@ -12,6 +12,7 @@ export default function TaskList() {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [actionError, setActionError] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -38,6 +39,20 @@ export default function TaskList() {
       active = false;
     };
   }, []);
+
+  async function handleDelete(task) {
+    if (!window.confirm(`¿Eliminar la tarea "${task.title}"?`)) {
+      return;
+    }
+
+    try {
+      await api.delete(`/tasks/${task.id}`);
+      setTasks(tasks.filter((item) => item.id !== task.id));
+      setActionError('');
+    } catch (err) {
+      setActionError(err.message);
+    }
+  }
 
   if (loading) {
     return (
@@ -67,6 +82,11 @@ export default function TaskList() {
           Nueva tarea
         </Link>
       </div>
+      {actionError ? (
+        <div className="alert alert-danger" data-testid="task-action-error">
+          {actionError}
+        </div>
+      ) : null}
       {tasks.length === 0 ? (
         <div className="alert alert-info" data-testid="empty-state">
           No tienes tareas todavía.
@@ -85,9 +105,19 @@ export default function TaskList() {
                 </Link>
                 <div className="text-muted small">{STATUS_LABELS[task.status] || task.status}</div>
               </div>
-              <Link className="btn btn-sm btn-outline-primary" to={`/tasks/${task.id}`}>
-                Editar
-              </Link>
+              <div className="d-flex gap-2">
+                <Link className="btn btn-sm btn-outline-primary" to={`/tasks/${task.id}`}>
+                  Editar
+                </Link>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-danger"
+                  data-testid={`delete-task-${task.id}`}
+                  onClick={() => handleDelete(task)}
+                >
+                  Eliminar
+                </button>
+              </div>
             </div>
           ))}
         </div>
