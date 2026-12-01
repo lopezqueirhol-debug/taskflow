@@ -4,6 +4,7 @@ import ProtectedRoute from './components/ProtectedRoute.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import TaskList from './pages/TaskList.jsx';
+import TaskCreate from './pages/TaskCreate.jsx';
 import TaskDetail from './pages/TaskDetail.jsx';
 
 function Header() {
@@ -57,6 +58,14 @@ export default function App() {
           element={
             <ProtectedRoute>
               <TaskList />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/tasks/new"
+          element={
+            <ProtectedRoute>
+              <TaskCreate />
             </ProtectedRoute>
           }
         />
