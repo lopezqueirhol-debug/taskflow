@@ -2,6 +2,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const db = require('../db');
+const requireAuth = require('../middleware/requireAuth');
 
 const router = express.Router();
 
@@ -84,6 +85,26 @@ router.post('/login', (req, res) => {
   res.cookie(COOKIE_NAME, token, cookieOptions());
 
   return res.status(200).json({ user: toPublicUser(user) });
+});
+
+router.post('/logout', (req, res) => {
+  const { maxAge, ...clearOptions } = cookieOptions();
+  res.clearCookie(COOKIE_NAME, clearOptions);
+  return res.status(204).end();
+});
+
+router.get('/me', requireAuth, (req, res) => {
+  const user = db
+    .prepare('SELECT id, name, email FROM users WHERE id = ?')
+    .get(req.user.id);
+
+  if (!user) {
+    const { maxAge, ...clearOptions } = cookieOptions();
+    res.clearCookie(COOKIE_NAME, clearOptions);
+    return res.status(401).json({ message: 'No autenticado' });
+  }
+
+  return res.status(200).json({ user });
 });
 
 module.exports = router;
