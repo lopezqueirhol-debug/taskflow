@@ -142,4 +142,21 @@ router.put('/:id', (req, res) => {
   return res.json({ task: serializeTask(task) });
 });
 
+router.delete('/:id', (req, res) => {
+  const id = parseId(req.params.id);
+  if (!id) {
+    return res.status(404).json({ message: 'Tarea no encontrada' });
+  }
+
+  const result = db
+    .prepare('DELETE FROM tasks WHERE id = ? AND user_id = ?')
+    .run(id, req.user.id);
+
+  if (result.changes === 0) {
+    return res.status(404).json({ message: 'Tarea no encontrada' });
+  }
+
+  return res.status(204).end();
+});
+
 module.exports = router;
