@@ -5,6 +5,11 @@ const router = express.Router();
 
 const STATUSES = ['pending', 'in_progress', 'done'];
 
+function parseId(value) {
+  const id = Number(value);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
 function validateTaskInput(body, { partial = false } = {}) {
   const data = {};
   const errors = [];
@@ -76,6 +81,23 @@ router.get('/', (req, res) => {
     .all(req.user.id);
 
   return res.json({ tasks: tasks.map(serializeTask) });
+});
+
+router.get('/:id', (req, res) => {
+  const id = parseId(req.params.id);
+  if (!id) {
+    return res.status(404).json({ message: 'Tarea no encontrada' });
+  }
+
+  const task = db
+    .prepare('SELECT * FROM tasks WHERE id = ? AND user_id = ?')
+    .get(id, req.user.id);
+
+  if (!task) {
+    return res.status(404).json({ message: 'Tarea no encontrada' });
+  }
+
+  return res.json({ task: serializeTask(task) });
 });
 
 module.exports = router;
