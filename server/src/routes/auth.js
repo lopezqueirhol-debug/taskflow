@@ -1,10 +1,26 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 const db = require('../db');
 
 const router = express.Router();
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const COOKIE_NAME = 'token';
+const TOKEN_TTL_MS = 60 * 60 * 1000;
+
+function cookieOptions() {
+  return {
+    httpOnly: true,
+    sameSite: 'strict',
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: TOKEN_TTL_MS,
+  };
+}
+
+function toPublicUser(row) {
+  return { id: row.id, name: row.name, email: row.email };
+}
 
 router.post('/register', (req, res) => {
   const { name, email, password } = req.body || {};
@@ -45,6 +61,29 @@ router.post('/register', (req, res) => {
     .get(result.lastInsertRowid);
 
   return res.status(201).json({ user });
+});
+
+router.post('/login', (req, res) => {
+  const { email, password } = req.body || {};
+
+  if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
+    return res.status(401).json({ message: 'Credenciales inválidas' });
+  }
+
+  const normalizedEmail = email.trim().toLowerCase();
+  const user = db.prepare('SELECT * FROM users WHERE email = ?').get(normalizedEmail);
+
+  if (!user || !bcrypt.compareSync(password, user.password_hash)) {
+    return res.status(401).json({ message: 'Credenciales inválidas' });
+  }
+
+  const token = jwt.sign({ id: user.id, email: user.email }, process.env.JWT_SECRET, {
+    expiresIn: '1h',
+  });
+
+  res.cookie(COOKIE_NAME, token, cookieOptions());
+
+  return res.status(200).json({ user: toPublicUser(user) });
 });
 
 module.exports = router;
