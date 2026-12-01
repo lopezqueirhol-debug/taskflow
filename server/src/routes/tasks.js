@@ -70,4 +70,12 @@ router.post('/', (req, res) => {
   return res.status(201).json({ task: serializeTask(task) });
 });
 
+router.get('/', (req, res) => {
+  const tasks = db
+    .prepare('SELECT * FROM tasks WHERE user_id = ? ORDER BY id DESC')
+    .all(req.user.id);
+
+  return res.json({ tasks: tasks.map(serializeTask) });
+});
+
 module.exports = router;
