@@ -6,7 +6,6 @@ Aplicación de gestión de tareas con registro, inicio de sesión mediante JWT e
 
 - `server/`: API REST con Express, SQLite (`better-sqlite3`), `bcryptjs` y `jsonwebtoken`.
 - `client/`: aplicación React con Vite, React Router y Bootstrap 5.
-- `thunder/`: colección de peticiones para probar la API manualmente.
 
 ## Requisitos
 
