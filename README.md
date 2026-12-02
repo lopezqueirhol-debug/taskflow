@@ -2,6 +2,19 @@
 
 Aplicación de gestión de tareas con registro, inicio de sesión mediante JWT en cookie `httpOnly` y CRUD de tareas por usuario.
 
+## Clonación
+
+```bash
+git clone https://github.com/lopezqueirhol-debug/taskflow.git
+cd taskflow
+```
+
+Para actualizar un clon existente:
+
+```bash
+git pull origin main
+```
+
 ## Estructura
 
 - `server/`: API REST con Express, SQLite (`better-sqlite3`), `bcryptjs` y `jsonwebtoken`.
